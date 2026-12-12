@@ -51,7 +51,7 @@ interface Cloud {
   scale: number;
 }
 
-interface Woodstock {
+interface Ladybug {
   x: number;
   y: number;
   speedX: number;
@@ -76,7 +76,7 @@ export default function App() {
   const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'>('START');
   const [score, setScore] = useState<number>(0);
   const [bestScore, setBestScore] = useState<number>(() => {
-    return parseInt(localStorage.getItem('snoopy_best_score') || '0', 10);
+    return parseInt((localStorage.getItem('yuzu_best_score') ?? localStorage.getItem('snoopy_best_score')) || '0', 10);
   });
   const [lives, setLives] = useState<number>(3);
   const [combo, setCombo] = useState<number>(0);
@@ -113,7 +113,7 @@ export default function App() {
     items: FallingItem[];
     particles: Particle[];
     clouds: Cloud[];
-    woodstock: Woodstock;
+    ladybug: Ladybug;
     spawnTimer: number;
     spawnInterval: number;
     nextItemId: number;
@@ -148,7 +148,7 @@ export default function App() {
       { x: 220, y: 120, speed: 0.15, scale: 0.6 },
       { x: 380, y: 80, speed: 0.3, scale: 0.95 }
     ],
-    woodstock: {
+    ladybug: {
       x: -50,
       y: 60,
       speedX: 1.8,
@@ -226,7 +226,7 @@ export default function App() {
     });
   }, []);
 
-  // Spawn Woodstock Golden Star
+  // Spawn ladybug golden star
   const spawnStar = useCallback((x: number, y: number) => {
     const g = loopRef.current;
     g.items.push({
@@ -254,7 +254,7 @@ export default function App() {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    // Charlie brown style sun
+    // Cartoon sun
     ctx.fillStyle = '#ffb703';
     ctx.strokeStyle = '#1a1a1a';
     ctx.lineWidth = 3;
@@ -280,8 +280,8 @@ export default function App() {
       ctx.restore();
     });
 
-    // Woodstock flying in sky occasionally
-    const ws = g.woodstock;
+    // Ladybug flying across the sky occasionally
+    const ws = g.ladybug;
     if (ws.active) {
       ws.x += ws.speedX;
       ws.flapTimer += 0.2;
@@ -294,64 +294,45 @@ export default function App() {
         ws.active = false;
       }
 
-      // Draw cute Woodstock
+      // Draw a cheerful ladybug
       ctx.save();
       ctx.translate(ws.x, ws.y + Math.sin(ws.flapTimer * 2) * 4);
       ctx.strokeStyle = '#1a1a1a';
-      ctx.lineWidth = 2.2;
-      ctx.fillStyle = '#ffdd00';
-
-      // Body & Head
+      ctx.lineWidth = 2;
+      // Fluttering wings
+      const wingAngle = Math.sin(ws.flapTimer * 3) * 0.6;
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 9, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(-4, -7, 7, 3, -0.6 + wingAngle, 0, Math.PI * 2);
+      ctx.ellipse(4, -7, 7, 3, 0.6 - wingAngle, 0, Math.PI * 2);
+      ctx.fill();
+      // Red shell with black dots
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-
-      // Tuft of hair on head
       ctx.beginPath();
-      ctx.moveTo(-2, -6);
-      ctx.lineTo(-4, -11);
-      ctx.moveTo(1, -6);
-      ctx.lineTo(2, -12);
-      ctx.moveTo(4, -6);
-      ctx.lineTo(7, -10);
+      ctx.moveTo(0, -8); ctx.lineTo(0, 8);
       ctx.stroke();
-
-      // Wing (flapping)
-      const wingAngle = Math.sin(ws.flapTimer * 3) * 0.7;
-      ctx.save();
-      ctx.translate(-2, 0);
-      ctx.rotate(wingAngle);
-      ctx.beginPath();
-      ctx.ellipse(0, -3, 6, 3, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Beak
-      ctx.fillStyle = '#fb8500';
-      ctx.beginPath();
-      ctx.moveTo(8, -1);
-      ctx.lineTo(13, 0);
-      ctx.lineTo(8, 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Eye
       ctx.fillStyle = '#1a1a1a';
       ctx.beginPath();
-      ctx.arc(5, -2, 1.3, 0, Math.PI * 2);
+      ctx.arc(-4, -2, 1.6, 0, Math.PI * 2);
+      ctx.arc(4, 2, 1.6, 0, Math.PI * 2);
+      ctx.arc(-3, 4, 1.4, 0, Math.PI * 2);
       ctx.fill();
-
-      // Musical note or sparkle trail behind Woodstock
-      ctx.fillStyle = '#e63946';
+      // Head
+      ctx.beginPath();
+      ctx.arc(9, 0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Sparkle trail
+      ctx.fillStyle = '#f8c51c';
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('♪', -14, -2);
+      ctx.fillText('✦', -18, -2);
 
       ctx.restore();
     } else if (Math.random() < 0.0025) {
-      // Chance to start Woodstock flight
+      // Chance to start a ladybug flight
       ws.active = true;
       ws.x = -40;
       ws.y = 50 + Math.random() * 80;
@@ -395,7 +376,7 @@ export default function App() {
     });
   }, [spawnStar]);
 
-  // Draw Snoopy and his classic Red Doghouse
+  // Draw Yuzu the cat napping on the apple cart
   const drawPlayer = useCallback((ctx: CanvasRenderingContext2D) => {
     const g = loopRef.current;
     const p = g.player;
@@ -407,139 +388,136 @@ export default function App() {
     const h = p.height;
     const hw = w / 2;
 
-    // Doghouse Red Body
-    ctx.fillStyle = '#d90429';
+    // 1. Green wooden apple cart
+    ctx.fillStyle = '#4d9a5b';
     ctx.strokeStyle = '#1a1a1a';
     ctx.lineWidth = 3.5;
     ctx.lineJoin = 'round';
-
-    // 1. Doghouse Main Box
     ctx.beginPath();
-    ctx.rect(-hw + 8, 12, w - 16, h - 12);
-    ctx.fill();
-    ctx.stroke();
-
-    // Doghouse wood plank vertical line
-    ctx.strokeStyle = 'rgba(0,0,0,0.15)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-hw + 30, 14);
-    ctx.lineTo(-hw + 30, h);
-    ctx.moveTo(hw - 30, 14);
-    ctx.lineTo(hw - 30, h);
-    ctx.stroke();
-
-    // 2. Doghouse Arched Doorway
-    ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.arc(0, h - 4, 15, Math.PI, 0);
-    ctx.fill();
-
-    // 3. Sloped Roof (Triangle / Gable)
-    ctx.fillStyle = '#ef233c';
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    ctx.moveTo(-hw - 4, 12);
-    ctx.lineTo(0, -20);
-    ctx.lineTo(hw + 4, 12);
+    ctx.moveTo(-hw, 4);
+    ctx.lineTo(hw, 4);
+    ctx.lineTo(hw - 8, h - 10);
+    ctx.lineTo(-hw + 8, h - 10);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Plank lines
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 4, 4 + (h - 14) / 2);
+    ctx.lineTo(hw - 4, 4 + (h - 14) / 2);
+    ctx.stroke();
+    // Wheels
+    ctx.fillStyle = '#8b5a2b';
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 3;
+    [-hw + 18, hw - 18].forEach((wx) => {
+      ctx.beginPath();
+      ctx.arc(wx, h - 8, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(wx, h - 8, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fill();
+      ctx.fillStyle = '#8b5a2b';
+    });
+    // Hay cushion on top of the cart
+    ctx.fillStyle = '#f4d35e';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, hw - 6, 8, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
 
-    // 4. SNOOPY resting peacefully on top of the roof!
-    // Ear bounce angle when catching
-    const earWiggle = Math.sin(p.earBounce) * 0.35;
+    // 2. Yuzu the orange tabby cat napping on the hay
+    const earWiggle = Math.sin(p.earBounce) * 0.25;
     if (p.earBounce > 0) p.earBounce -= 0.15;
     if (p.happyTimer > 0) p.happyTimer -= 1;
 
-    // Body (white ellipse lying flat)
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(-4, -20, 19, 9.5, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Snoopy's classic black spot on the back
-    ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.ellipse(-10, -22, 5, 4, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Snoopy's little tail
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
+    // Striped tail curling up (wags when happy)
+    ctx.strokeStyle = '#e8892b';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
     const tailWag = p.happyTimer > 0 ? Math.sin(Date.now() * 0.02) * 5 : 0;
-    ctx.moveTo(-22, -18);
-    ctx.quadraticCurveTo(-27, -26 + tailWag, -26, -28 + tailWag);
-    ctx.stroke();
-
-    // Head (rounded snout)
-    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.ellipse(12, -25, 12, 9, 0.15, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-20, -6);
+    ctx.quadraticCurveTo(-32, -14 + tailWag, -24, -24 + tailWag);
     ctx.stroke();
+    ctx.lineCap = 'butt';
 
-    // Snoopy's round black button nose
-    ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.arc(23, -24, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Sleeping eye or joyful catch expression
+    // Body (loaf shape)
+    ctx.fillStyle = '#f2a541';
     ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 2.5;
-    if (p.happyTimer > 0) {
-      // Joyful open happy curved eye ^_^
-      ctx.beginPath();
-      ctx.arc(12, -26, 3, Math.PI, 0);
-      ctx.stroke();
-      // Little happy mouth
-      ctx.beginPath();
-      ctx.arc(14, -21, 2.5, 0, Math.PI);
-      ctx.stroke();
-    } else {
-      // Relaxed resting line eye
-      ctx.beginPath();
-      ctx.moveTo(10, -26);
-      ctx.lineTo(15, -25);
-      ctx.stroke();
-    }
-
-    // Red Collar
-    ctx.strokeStyle = '#d90429';
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(5, -19);
-    ctx.lineTo(9, -17);
+    ctx.ellipse(-4, -6, 20, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Tabby stripes
+    ctx.strokeStyle = '#c96a12';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, -14); ctx.lineTo(-12, -8);
+    ctx.moveTo(-6, -15); ctx.lineTo(-5, -9);
+    ctx.moveTo(2, -15); ctx.lineTo(2, -9);
     ctx.stroke();
 
-    // Classic black floppy ear
+    // Head
+    ctx.fillStyle = '#f2a541';
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(14, -14, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Pointed ears
     ctx.save();
-    ctx.translate(3, -24);
-    ctx.rotate(0.35 + earWiggle);
-    ctx.fillStyle = '#1a1a1a';
+    ctx.translate(14, -14);
+    ctx.rotate(earWiggle);
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = '#f2a541';
     ctx.beginPath();
-    ctx.ellipse(0, 6, 4.5, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Little front paw dangling
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(16, -14, 4, 3, 0.2, 0, Math.PI * 2);
+    ctx.moveTo(-9, -6); ctx.lineTo(-7, -17); ctx.lineTo(-1, -10); ctx.closePath();
+    ctx.moveTo(9, -6); ctx.lineTo(7, -17); ctx.lineTo(1, -10); ctx.closePath();
     ctx.fill();
     ctx.stroke();
-
-    // Little back paw resting
+    ctx.restore();
+    // White muzzle
+    ctx.fillStyle = '#fff7ea';
     ctx.beginPath();
-    ctx.ellipse(-14, -13, 4, 3, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(16, -10, 6, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Pink nose
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath();
+    ctx.moveTo(14.5, -12); ctx.lineTo(17.5, -12); ctx.lineTo(16, -10); ctx.closePath();
+    ctx.fill();
+    // Eyes: sleepy lines, or happy arcs when catching
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    if (p.happyTimer > 0) {
+      ctx.arc(10, -16, 2.5, Math.PI, 0);
+      ctx.moveTo(22.5, -16);
+      ctx.arc(20, -16, 2.5, Math.PI, 0);
+    } else {
+      ctx.moveTo(8, -16); ctx.lineTo(12, -16);
+      ctx.moveTo(18, -16); ctx.lineTo(22, -16);
+    }
+    ctx.stroke();
+    // Whiskers
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(22, -10); ctx.lineTo(29, -12);
+    ctx.moveTo(22, -9); ctx.lineTo(29, -8);
+    ctx.stroke();
+    // Front paw over the edge
+    ctx.fillStyle = '#fff7ea';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(8, 1, 4, 3, 0.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -625,7 +603,7 @@ export default function App() {
         ctx.fill();
       });
     } else if (item.type === 'golden_star') {
-      // Woodstock's Golden Star
+      // Ladybug's golden star
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
       const spikes = 5;
@@ -719,7 +697,7 @@ export default function App() {
     }
   }, []);
 
-  // Main animation / update loop (always alive so background, clouds, doghouse, Woodstock, and items animate smoothly)
+  // Main animation / update loop (always alive so background, clouds, cart, ladybug, and items animate smoothly)
   useEffect(() => {
     let animId: number;
 
@@ -830,10 +808,10 @@ export default function App() {
                     g.gameRunning = false;
                     soundManager.playGameOver();
 
-                    const currentBest = parseInt(localStorage.getItem('snoopy_best_score') || '0', 10);
+                    const currentBest = parseInt((localStorage.getItem('yuzu_best_score') ?? localStorage.getItem('snoopy_best_score')) || '0', 10);
                     if (g.score > currentBest) {
                       setBestScore(g.score);
-                      localStorage.setItem('snoopy_best_score', String(g.score));
+                      localStorage.setItem('yuzu_best_score', String(g.score));
                     }
 
                     setStats({ ...g.stats, maxCombo: g.maxCombo });
@@ -1079,21 +1057,21 @@ export default function App() {
           <div className="absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-[#fffdf7] border-4 border-[#1a1a1a] rounded-2xl p-6 w-full max-w-[340px] shadow-[6px_6px_0_#1a1a1a] text-center">
               <div className="inline-block px-3 py-1 bg-amber-300 border-2 border-[#1a1a1a] rounded-md font-black text-xs text-slate-900 mb-2">
-                PEANUTS TRIBUTE GAME
+                ORIGINAL CARTOON GAME
               </div>
               <h1 className="text-2xl font-black text-[#d90429] tracking-tight mb-1">
-                史努比接蘋果
+                橘貓柚柚接蘋果
               </h1>
               <p className="text-xs font-bold text-slate-600 mb-3">
-                秋天豐收了！移動狗屋幫趴在屋頂上的史努比接美味點心
+                秋天豐收了！移動蘋果推車，幫趴在乾草上的橘貓柚柚接美味點心
               </p>
 
-              {/* Charlie Brown yellow zigzag chevron */}
+              {/* Orchard stripe */}
               <div
                 className="h-2.5 w-full rounded my-3 border border-[#1a1a1a]"
                 style={{
                   background:
-                    'repeating-linear-gradient(-45deg, #f8c51c 0, #f8c51c 8px, #1a1a1a 8px, #1a1a1a 12px)'
+                    'repeating-linear-gradient(90deg, #4d9a5b 0, #4d9a5b 10px, #f4d35e 10px, #f4d35e 20px)'
                 }}
               />
 
@@ -1119,7 +1097,7 @@ export default function App() {
               <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2 mb-4">
                 ⚠️ 蘋果落地會扣除 1 顆愛心！
                 <br />
-                <span className="text-amber-700">🕊️ 留意偶爾飛過的小黃鳥糊塗塌客！</span>
+                <span className="text-amber-700">🐞 留意偶爾飛過的幸運小瓢蟲！</span>
               </div>
 
               <button
@@ -1142,7 +1120,7 @@ export default function App() {
             <div className="bg-[#fffdf7] border-4 border-[#1a1a1a] rounded-2xl p-6 w-full max-w-[320px] shadow-[6px_6px_0_#1a1a1a] text-center">
               <h2 className="text-2xl font-black text-slate-900 mb-2">遊戲暫停</h2>
               <p className="text-sm font-bold text-slate-600 mb-4">
-                史努比正在狗屋上伸懶腰...
+                柚柚正在推車上伸懶腰...
               </p>
 
               <div className="space-y-3">
@@ -1207,7 +1185,7 @@ export default function App() {
                 className="h-2 w-full rounded my-3 border border-[#1a1a1a]"
                 style={{
                   background:
-                    'repeating-linear-gradient(-45deg, #f8c51c 0, #f8c51c 8px, #1a1a1a 8px, #1a1a1a 12px)'
+                    'repeating-linear-gradient(90deg, #4d9a5b 0, #4d9a5b 10px, #f4d35e 10px, #f4d35e 20px)'
                 }}
               />
 
@@ -1248,7 +1226,7 @@ export default function App() {
                   • <strong>巧克力餅乾 🍪</strong>：+30分。漏接不會扣心。
                 </p>
                 <p>
-                  • <strong>黃金星星 ⭐</strong>：糊塗塌客（Woodstock）飛過時隨機掉落，可獲得 +50分，並能恢復 1 顆已失去的愛心！
+                  • <strong>黃金星星 ⭐</strong>：幸運小瓢蟲飛過時隨機掉落，可獲得 +50分，並能恢復 1 顆已失去的愛心！
                 </p>
                 <p>
                   • <strong>連續接中 Combo</strong>：連續接物無失誤會累計連擊倍率，分數翻倍跳！

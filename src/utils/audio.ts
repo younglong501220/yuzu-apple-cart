@@ -1,5 +1,5 @@
 /**
- * Web Audio API synthesizer for retro Peanuts-style arcade sound effects.
+ * Web Audio API synthesizer for retro cartoon arcade sound effects.
  * 100% self-contained without external audio file dependencies.
  */
 
@@ -8,7 +8,7 @@ class SoundManager {
   public enabled: boolean = true;
 
   constructor() {
-    const saved = localStorage.getItem('snoopy_sound_enabled');
+    const saved = (localStorage.getItem('yuzu_sound_enabled') ?? localStorage.getItem('snoopy_sound_enabled'));
     if (saved !== null) {
       this.enabled = saved === 'true';
     }
@@ -28,7 +28,7 @@ class SoundManager {
 
   public toggleSound(): boolean {
     this.enabled = !this.enabled;
-    localStorage.setItem('snoopy_sound_enabled', String(this.enabled));
+    localStorage.setItem('yuzu_sound_enabled', String(this.enabled));
     if (this.enabled) {
       this.playCatchApple();
     }
