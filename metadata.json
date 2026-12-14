@@ -1,6 +1,0 @@
-{
-  "name": "橘貓柚柚接蘋果 - Yuzu Apple Cart",
-  "description": "漫畫風格的原創接蘋果遊戲。純程式碼向量繪製綠色蘋果推車與橘貓柚柚，支援鍵盤、滑鼠與觸控操控，包含紅綠蘋果與巧克力餅乾獎勵！",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
